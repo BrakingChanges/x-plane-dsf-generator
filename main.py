@@ -52,6 +52,8 @@ HGT_NAME_RE = re.compile(
     re.IGNORECASE,
 )
 
+OVERPASS_URL = "https://overpass.private.coffee/api/interpreter"
+
 DEFAULT_TERRAIN_DEFS: Dict[str, str] = {
     "water": "terrain_Water",
     "urban": "lib/g10/terrain10/urban_hot_dry1.ter",
@@ -191,7 +193,7 @@ def query_osm_airports(lat: int, lon: int, timeout: float = 30.0) -> List[Airpor
         "out geom;"
     )
     resp = requests.post(
-        "https://overpass-api.de/api/interpreter",
+        OVERPASS_URL,
         data={"data": query},
         headers={"User-Agent": "XPlaneBareMeshBuilder/1.0 (helpertech83@gmail.com)"},
         timeout=timeout,
@@ -272,7 +274,7 @@ def query_osm_coastlines(lat: int, lon: int, timeout: float = 30.0) -> Coastline
         "out geom;"
     )
     resp = requests.post(
-        "https://overpass-api.de/api/interpreter",
+        OVERPASS_URL,
         data={"data": query},
         headers={"User-Agent": "XPlaneBareMeshBuilder/1.0 (helpertech83@gmail.com)"},
         timeout=timeout,

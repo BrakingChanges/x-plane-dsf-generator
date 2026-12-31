@@ -17,15 +17,7 @@ import requests
 OUTPUT_DIR = "extracted_hgt"
 DOWNLOAD_DIR = "downloads"
 
-URLS = [
-    "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/SRTMGL1.003/S16E054.SRTMGL1.hgt/S16E054.SRTMGL1.hgt.zip",
-    "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/SRTMGL1.003/S17E059.SRTMGL1.hgt/S17E059.SRTMGL1.hgt.zip",
-    "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/SRTMGL1.003/S22E055.SRTMGL1.hgt/S22E055.SRTMGL1.hgt.zip",
-    "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/SRTMGL1.003/S21E057.SRTMGL1.hgt/S21E057.SRTMGL1.hgt.zip",
-    "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/SRTMGL1.003/S20E057.SRTMGL1.hgt/S20E057.SRTMGL1.hgt.zip",
-    "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/SRTMGL1.003/S21E055.SRTMGL1.hgt/S21E055.SRTMGL1.hgt.zip",
-]
-
+URLS = """""" # enter urls
 
 # ---------------------------------------------------------------------------
 # Download

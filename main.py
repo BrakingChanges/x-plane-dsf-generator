@@ -52,7 +52,7 @@ HGT_NAME_RE = re.compile(
     re.IGNORECASE,
 )
 
-OVERPASS_URL = "https://overpass.private.coffee/api/interpreter"
+OVERPASS_URL = "https://overpass-api.de/api/interpreter"
 
 DEFAULT_TERRAIN_DEFS: Dict[str, str] = {
     "water": "terrain_Water",

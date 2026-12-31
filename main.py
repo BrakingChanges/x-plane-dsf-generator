@@ -695,57 +695,71 @@ def write_dsf_txt(
         return "grass"
 
     for i, (x0, y0, x1, y1, depth) in enumerate(leaves):
-        xm, ym = (x0+x1)*0.5, (y0+y1)*0.5
+        xm, ym = (x0 + x1) * 0.5, (y0 + y1) * 0.5
         bottom = sorted(
-            [(px,py) for px,py in extra_points[i] if abs(py-y0)<eps and x0+eps<px<x1-eps],
-            key=lambda p:p[0]
+            [(px, py) for px, py in extra_points[i]
+             if abs(py - y0) < eps and x0 + eps < px < x1 - eps],
+            key=lambda p: p[0],
         )
         right = sorted(
-            [(px,py) for px,py in extra_points[i] if abs(px-x1)<eps and y0+eps<py<y1-eps],
-            key=lambda p:p[1]
+            [(px, py) for px, py in extra_points[i]
+             if abs(px - x1) < eps and y0 + eps < py < y1 - eps],
+            key=lambda p: p[1],
         )
         top = sorted(
-            [(px,py) for px,py in extra_points[i] if abs(py-y1)<eps and x0+eps<px<x1-eps],
-            key=lambda p:p[0], reverse=True
+            [(px, py) for px, py in extra_points[i]
+             if abs(py - y1) < eps and x0 + eps < px < x1 - eps],
+            key=lambda p: p[0],
+            reverse=True,
         )
         left = sorted(
-            [(px,py) for px,py in extra_points[i] if abs(px-x0)<eps and y0+eps<py<y1-eps],
-            key=lambda p:p[1], reverse=True
+            [(px, py) for px, py in extra_points[i]
+             if abs(px - x0) < eps and y0 + eps < py < y1 - eps],
+            key=lambda p: p[1],
+            reverse=True,
         )
         perimeter = (
-            [(x0,y0)] + bottom + [(x1,y0)] + right +
-            [(x1,y1)] + top + [(x0,y1)] + left
+            [(x0, y0)] + bottom + [(x1, y0)] + right +
+            [(x1, y1)] + top + [(x0, y1)] + left
         )
-        centre = (xm, ym)
 
-        # Build the three geometric vertices of each fan triangle, then
-        # convert to (lon, lat, z) once so classification and normal
-        # computation both reuse them.
-        for j in range(len(perimeter)):
-            p0 = perimeter[j]
-            p1 = perimeter[(j+1) % len(perimeter)]
+        # --- Batch all vertex samples for this leaf in one vectorised call. ---
+        n = len(perimeter)
+        # Vertex 0 is the centre; vertices 1..n are the perimeter in order.
+        px_arr = np.empty(n + 1, dtype=np.float64)
+        py_arr = np.empty(n + 1, dtype=np.float64)
+        px_arr[0] = xm
+        py_arr[0] = ym
+        for k, (px, py) in enumerate(perimeter):
+            px_arr[k + 1] = px
+            py_arr[k + 1] = py
 
-            v = []
-            for px, py in (centre, p1, p0):
-                v.append((
-                    lon + px / intervals,
-                    lat + py / intervals,
-                    max(0.0, sample_dem(dem, px, py)),
-                ))
+        pz_arr = np.maximum(0.0, sample_dem_vec(dem, px_arr, py_arr))
+        plon_arr = lon + px_arr / intervals
+        plat_arr = lat + py_arr / intervals
 
-            bucket = classify_triangle(v[0], v[1], v[2])
+        # Triangle j uses (centre, perimeter[j+1], perimeter[j]) with
+        # wrap-around on the perimeter (the winding is centre→p1→p0 to
+        # match the existing CCW convention).
+        centre_x, centre_y, centre_z = float(plon_arr[0]), float(plat_arr[0]), float(pz_arr[0])
+
+        for j in range(n):
+            i1 = 1 + j
+            i2 = 1 + ((j + 1) % n)
+
+            v0 = (centre_x, centre_y, centre_z)
+            v1 = (float(plon_arr[i2]), float(plat_arr[i2]), float(pz_arr[i2]))
+            v2 = (float(plon_arr[i1]), float(plat_arr[i1]), float(pz_arr[i1]))
+
+            bucket = classify_triangle(v0, v1, v2)
             used_keys.add(bucket)
 
-            nx, nz = triangle_normal(v[0], v[1], v[2])
-            # The normal is constant across the triangle's three vertices
-            # (flat-shaded triangles).  If you want smooth shading, compute
-            # per-vertex normals from the DEM gradient instead.
-            tri_with_normals = (
-                (v[0][0], v[0][1], v[0][2], nx, nz),
-                (v[1][0], v[1][1], v[1][2], nx, nz),
-                (v[2][0], v[2][1], v[2][2], nx, nz),
-            )
-            patches_by_def[bucket].append(tri_with_normals)
+            nx, nz = triangle_normal(v0, v1, v2)
+            patches_by_def[bucket].append((
+                (v0[0], v0[1], v0[2], nx, nz),
+                (v1[0], v1[1], v1[2], nx, nz),
+                (v2[0], v2[1], v2[2], nx, nz),
+            ))
 
     active_keys = [k for k in active_keys if k in used_keys]
     def_to_idx = {k: i for i, k in enumerate(active_keys)}

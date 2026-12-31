@@ -1237,7 +1237,7 @@ def build_single_tile(
         print(f"[{tile}] Coastline segments: {seg_count}")
 
     slopes = compute_slopes_deg(elev, lat)
-    max_depth = native_max_depth(elev.shape[0], base_grid)
+    max_depth = 5 # native_max_depth(elev.shape[0], base_grid)
 
     match = landcover.match_for_tile(lat, lon)
     lc_path, lc_ds = match if match is not None else (None, None)
